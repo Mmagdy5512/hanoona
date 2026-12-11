@@ -1,4 +1,4 @@
-const CACHE = 'hanoona-v1';
+const CACHE = 'hanoona-v3';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './hero.jpg', './morning.jpg', './noon.jpg', './night.jpg',
@@ -12,6 +12,8 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const p = new URL(e.request.url).pathname;
+  if (p.includes('/videos/') || p.includes('/sounds/')) { e.respondWith(fetch(e.request).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return res; })); return; }
   e.respondWith(
     caches.match(e.request, {ignoreSearch: true}).then(hit => hit || fetch(e.request).then(res => {
       if (res.ok && new URL(e.request.url).origin === location.origin) {
