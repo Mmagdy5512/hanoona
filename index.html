@@ -131,6 +131,23 @@ header{padding:22px 0 6px;text-align:center;position:relative}
 .mcell .st img.emoji{width:12px;height:12px;vertical-align:0}
 .mcell.today{border-color:var(--purple);box-shadow:0 4px 12px rgba(124,92,191,.3)}
 .mcell.today .n{color:var(--purple-deep)}
+/* month day list */
+.mlist{display:flex;flex-direction:column;gap:8px}
+.mrow{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid #F0EAF7;border-radius:16px;padding:9px 12px;cursor:pointer;transition:transform .12s}
+.mrow:active{transform:scale(.98)}
+.mrow .md{min-width:46px;text-align:center;background:#F6F1FB;border-radius:12px;padding:6px 4px}
+.mrow .md .dnum{font-size:17px;font-weight:800}
+.mrow .md .dow{font-size:11px;font-weight:700;color:var(--soft)}
+.mrow .mt{flex:1;min-width:0}
+.mrow .mt .li{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0}
+.mrow .mt .mst{font-size:11px;font-weight:800;color:var(--soft);margin-top:4px}
+.mrow.today{border-color:var(--purple);box-shadow:0 4px 12px rgba(124,92,191,.25)}
+.mrow.today .md{background:var(--purple);color:#fff}
+.mrow.today .md .dow{color:#EFE8FF}
+.mrow.pre{opacity:.4;cursor:default}
+/* video player */
+.vplayer{width:100%;border-radius:20px;background:#000;aspect-ratio:16/9;margin-top:6px}
+.vidnote{text-align:center;color:var(--soft);font-weight:800;padding:22px 10px;font-size:15px;line-height:1.9}
 .mcell.pre{opacity:.35;cursor:default}
 .mcell.pre .dots{display:none}
 .mday-h{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-bottom:6px}
@@ -202,6 +219,23 @@ header{padding:22px 0 6px;text-align:center;position:relative}
 .starburst{position:fixed;inset:0;pointer-events:none;z-index:90}
 .starburst span{position:absolute;font-size:26px;animation:burst 1.1s ease-out forwards}
 @keyframes burst{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.4);opacity:0}}
+.gchips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}
+.gchip{flex:0 0 auto;background:#F6F1FC;color:var(--purple-deep);border:2.5px solid transparent;border-radius:999px;padding:9px 14px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer}
+.gchip.active{background:linear-gradient(135deg,var(--purple),var(--purple-deep));color:#fff}
+.gchip img.emoji{width:19px;height:19px;vertical-align:-3px}
+.pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.pcard{
+  background:#fff;border:3px solid #F1EAF9;border-radius:26px;padding:18px 10px 14px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;
+  box-shadow:0 6px 16px rgba(124,92,191,.1);transition:transform .12s;user-select:none;-webkit-tap-highlight-color:transparent;
+}
+.pcard:active{transform:scale(.93)}
+.pcard.pop{animation:pop .45s}
+@keyframes pop{35%{transform:scale(1.12) rotate(-3deg)}70%{transform:scale(.97) rotate(2deg)}}
+.pcard .ce{font-size:64px;line-height:1.1}
+.pcard .ce img.emoji{width:64px;height:64px}
+.pcard .cl{font-size:26px;font-weight:900;color:var(--purple-deep)}
+.pcard .cw{font-size:17px;font-weight:700;color:var(--soft)}
 .footer-note{text-align:center;color:var(--soft);font-size:13px;margin-top:26px;font-weight:600}
 </style>
 </head>
@@ -217,6 +251,7 @@ header{padding:22px 0 6px;text-align:center;position:relative}
 
   <div class="tabs">
     <button class="tab active" id="tabDay" onclick="setView('day')">🎬 اليوم</button>
+    <button class="tab" id="tabPlay" onclick="setView('play')">🎮 العاب</button>
     <button class="tab" id="tabMonth" onclick="setView('month')">🗓️ الشهر</button>
   </div>
 
@@ -226,13 +261,19 @@ header{padding:22px 0 6px;text-align:center;position:relative}
     <div id="episodes"></div>
   </div>
 
+  <div id="playView" style="display:none">
+    <div class="section-title">العب واسمع 🎮</div>
+    <div class="gchips" id="gchips"></div>
+    <div class="pgrid" id="pgrid"></div>
+    <div class="footer-note" style="margin-top:14px">دوسي على أي كارت واسمعي صوته 🔊</div>
+  </div>
+
   <div id="monthView" style="display:none">
     <div class="month-head">
       <h3 id="monthTitle"></h3>
       <div class="legend">☀️ صبح · 🌤️ عصر · 🌙 ليل</div>
     </div>
-    <div class="mday-h"><div>ح</div><div>ن</div><div>ث</div><div>ر</div><div>خ</div><div>ج</div><div>س</div></div>
-    <div class="mgrid" id="mgrid"></div>
+    <div class="mlist" id="mgrid"></div>
     <div class="month-summary" id="monthSummary"></div>
   </div>
 
@@ -250,23 +291,28 @@ header{padding:22px 0 6px;text-align:center;position:relative}
   <button class="btn ghost" onclick="openTv()">📺 عرضها على التلفزيون</button>
 </div>
 
-<div class="sheet" id="quizSheet">
+<div class="sheet" id="vidSheet">
   <div class="grab"></div>
-  <h2 id="quizQ"></h2>
-  <div class="quiz-grid" id="quizOpts"></div>
-  <div class="praise" id="praise"></div>
-  <button class="btn primary" style="margin-top:12px;display:none" id="quizDone" onclick="closeSheets()">🌟 خلصنا!</button>
+  <h2 id="vidTitle"></h2>
+  <video class="vplayer" id="vidEl" controls playsinline></video>
+  <div class="vidnote" id="vidNote" style="display:none">الحلقة بتتجهز 🛠️<br>جربي بعد شوية!</div>
+  <button class="btn ghost" onclick="closeVid()">رجوع</button>
+</div>
+
+<div class="sheet" id="winSheet" onclick="winTap(event)">
+  <div class="grab"></div>
+  <div style="text-align:center;padding:18px 0 6px">
+    <div style="font-size:74px;line-height:1.2" id="winStars">⭐⭐⭐</div>
+    <h2 id="winPraise" style="margin-top:8px">برافو يا هنا! 🎉</h2>
+    <div style="color:var(--soft);font-weight:800;margin-top:8px;font-size:17px">دوسي في أي حتة تطلع نجوم! 👆</div>
+  </div>
+  <button class="btn primary" id="winDone">💜 خلاص</button>
 </div>
 
 <div class="sheet" id="tvSheet">
   <div class="grab"></div>
   <h2>📺 على شاشة التلفزيون</h2>
-  <ul class="tv-steps">
-    <li><span class="n">1</span> <span>الحلقة هتفتح في تطبيق يوتيوب على الموبايل</span></li>
-    <li><span class="n">2</span> <span>دوسي على زرار البث 📡 فوق في يوتيوب</span></li>
-    <li><span class="n">3</span> <span>اختاري التلفزيون… والحلقة هتظهر على الشاشة الكبيرة 🎉</span></li>
-  </ul>
-  <button class="btn primary" style="margin-top:16px" onclick="closeSheets()">🚀 فتح في يوتيوب</button>
+  <p style="text-align:center;font-weight:800;color:var(--soft);line-height:2;padding:10px 6px">قريبًا 🛠️<br>هتقدروا تعرضوا الحلقة على التلفزيون بضغطة واحدة. الميزة جاية في تحديث قريب!</p>
   <button class="btn ghost" onclick="closeSheets()">رجوع</button>
 </div>
 
@@ -292,18 +338,6 @@ const PLAYS=[
   {t:'لعبة التقليد',e:'🪞'},{t:'فين الحاجة؟',e:'🔍'},
 ];
 const SURA=['الفاتحة','الإخلاص','الفلق','الناس','الكوثر','العصر','النصر','الماعون','قريش','الفيل','الهمزة','التكاثر','القارعة','العاديات','الزلزلة','البينة','القدر','العلق','التين','الشرح','الضحى','الليل','الشمس','البلد','الفجر','الغاشية','الأعلى','الطارق','البروج','الانشقاق','المطففين'];
-const QUIZ={
-  'الألوان':[{q:'فين اللون الأحمر؟ 🔴',o:['🟡','🔴','🔵'],a:1},{q:'فين الأصفر؟ 🟡',o:['🟢','🟣','🟡'],a:2}],
-  'الأرقام':[{q:'عدي مع هنا: كام فرخة؟ 🦋🦋🦋',o:['2','3','5'],a:1},{q:'كام تفاحة؟ 🍎🍎',o:['2','4','3'],a:0}],
-  'الفواكه':[{q:'فين الفراولة؟',o:['🍌','🍇','🍓'],a:2}],
-  'الحيوانات وأصواتها':[{q:'مين بيقول مياو؟',o:['🐶','🐱','🦆'],a:1}],
-  'الأشكال':[{q:'فين الدايرة؟',o:['⬜','🔺','⚪'],a:2}],
-  'جسمي':[{q:'بنشوف بإيه؟',o:['👀','👂','✋'],a:0}],
-  'الملابس':[{q:'إيه اللي بنلبسه في رجلينا؟',o:['🧢','👟','🧤'],a:1}],
-  'الخضار':[{q:'فين الجزر؟',o:['🥕','🍎','🍞'],a:0}],
-  'لعب':[{q:'ميمي بتعمل إيه في الحلقة؟',o:['😴','🐾','📚'],a:1}],
-  'قرآن':[{q:'سورة إيه اللي سمعناها النهاردة؟',o:['🌙 الفاتحة','⭐ النجوم','🌈 الألوان'],a:0}],
-};
 const PRAISE=['برافو يا هنا! 🎉','شاطرة أوي! 🌟','إجابة صح يا بطلة! 💜','ممتازة يا هنا! 👏','هنا أحسن واحدة! 🏆'];
 const DUR={morning:['0:55','1:00','1:05','0:58'],noon:['1:02','1:05','1:00','1:08'],night:['0:54','0:38','0:42','0:45','0:50','0:35','0:40']};
 const START=new Date(2026,11,10); // بداية البرنامج
@@ -382,17 +416,22 @@ function star(slot){toggleStar(selDate,slot);renderStrip();renderEps()}
 function renderMonth(){
   const y=selDate.getFullYear(),m=selDate.getMonth();
   document.getElementById('monthTitle').textContent=MON[m]+' '+ar(y);
-  const first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+  const days=new Date(y,m+1,0).getDate();
   let html='';
-  for(let i=0;i<first;i++)html+='<div></div>';
   let monthStars=0;
   for(let d=1;d<=days;d++){
-    const dt=new Date(y,m,d), i=dayIndex(dt), n=dayStars(dt); monthStars+=n;
-    const cls=(i<0?'pre ':'')+(dt.getTime()===today.getTime()?'today ':'');
-    html+=`<div class="mcell ${cls}" ${i<0?'':`onclick="selDay(${dt.getTime()})"`}>
-      <div class="n">${ar(d)}</div>
-      <div class="dots"><span class="dot m"></span><span class="dot a"></span><span class="dot g"></span></div>
-      <div class="st">${n?'⭐'.repeat(n):''}</div>
+    const dt=new Date(y,m,d), n=dayStars(dt); monthStars+=n;
+    const plan=planFor(dt), isToday=dt.getTime()===today.getTime(), future=dt.getTime()>today.getTime();
+    let inner;
+    if(!plan){
+      inner=`<div class="mt"><div class="li" style="color:var(--soft)">البرنامج بدأ يوم ١٠ ديسمبر 🌱</div></div>`;
+    } else {
+      const li=s=>`<div class="li">${SLOTS[s].icon} ${plan[s].t}</div>`;
+      const st=future?'بتتجهز 🛠️':(n?('⭐'.repeat(n)+(n===3?' — يوم كامل!':'')):'لسه ماتشافتش');
+      inner=`<div class="mt">${li('morning')}${li('noon')}${li('night')}<div class="mst">${st}</div></div>`;
+    }
+    html+=`<div class="mrow ${!plan?'pre ':''}${isToday?'today':''}" ${!plan?'':`onclick="selDay(${dt.getTime()})"`}>
+      <div class="md"><div class="dnum">${ar(d)}</div><div class="dow">${DOW[dt.getDay()]}</div></div>${inner}
     </div>`;
   }
   document.getElementById('mgrid').innerHTML=html;
@@ -401,10 +440,13 @@ function renderMonth(){
 }
 function setView(v){
   document.getElementById('dayView').style.display=v==='day'?'':'none';
+  document.getElementById('playView').style.display=v==='play'?'':'none';
   document.getElementById('monthView').style.display=v==='month'?'':'none';
   document.getElementById('tabDay').classList.toggle('active',v==='day');
+  document.getElementById('tabPlay').classList.toggle('active',v==='play');
   document.getElementById('tabMonth').classList.toggle('active',v==='month');
   if(v==='month')renderMonth();
+  if(v==='play'){renderGroups();renderCards()}
 }
 
 let curSlot=null;
@@ -417,46 +459,131 @@ function openEp(slot){
     `<span class="tag">${s.icon} ${s.label}</span><span class="tag">⏱️ ${ar(ep.d)} دقيقة</span><span class="tag">${s.kind}</span>`;
   show('epSheet'); twemoji.parse(document.getElementById('epSheet'));
 }
-function playEp(){ openQuiz(); }
-let curQuiz=null;
-function openQuiz(){
-  const plan=planFor(selDate), ep=plan[curSlot];
-  let bank;
-  if(curSlot==='noon')bank=QUIZ['لعب'];
-  else if(curSlot==='night')bank=QUIZ['قرآن'];
-  else {const key=Object.keys(QUIZ).find(k=>ep.t.startsWith(k));bank=QUIZ[key||'الألوان']}
-  curQuiz=bank[dayIndex(selDate)%bank.length];
+function dstr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+const VIDPRE={'2026-12-11-morning':'1-','2026-12-11-noon':'2-','2026-12-11-night':'3-'};
+function vidPath(d,slot){const b=dstr(d)+'-'+slot;return 'videos/'+(VIDPRE[b]||'')+b+'.mp4'}
+const SNDIDS='ain alif apple ba ball banana bed bird blue book car carpet carrot cat chair circle clock cucumber dad dal dog door dress duck ear eye fa frog ghain grapes green ha2 haa hand hat heart jeem kaf key kha lam lamp leg meem mouth noon nose onion orange orangec pants pepper phone potato purple qaf ra red sad seen sheen sheep shirt shoes socks sofa square star strawberry ta table tha thal tomato triangle tta tza wardrobe watermelon waw window ya yellow zay'.split(' ');
+function sndUrl(id){const i=SNDIDS.indexOf(id);return 'sounds/'+(i>=0?(i+4)+'-':'')+id+'.mp3'}
+function playEp(){
+  const ep=planFor(selDate)[curSlot];
   document.getElementById('epSheet').classList.remove('on');
-  document.getElementById('quizQ').textContent='🧠 '+curQuiz.q;
-  const g=document.getElementById('quizOpts');g.innerHTML='';
-  curQuiz.o.forEach((o,i)=>{
-    g.innerHTML+=`<div class="quiz-opt" onclick="answer(${i},this)">${o}</div>`;
-  });
-  document.getElementById('praise').textContent='';
-  document.getElementById('quizDone').style.display='none';
-  show('quizSheet');twemoji.parse(document.getElementById('quizSheet'));
+  document.getElementById('vidTitle').textContent=ep.t;
+  const v=document.getElementById('vidEl'), note=document.getElementById('vidNote');
+  note.style.display='none'; v.style.display='';
+  v.onerror=()=>{v.style.display='none';note.style.display=''};
+  v.onended=()=>{ if(!watched(selDate,curSlot)) toggleStar(selDate,curSlot); closeVid(); openWin(); };
+  v.src=vidPath(selDate,curSlot); v.load();
+  show('vidSheet'); twemoji.parse(document.getElementById('vidSheet'));
+  v.play().catch(()=>{});
 }
-function answer(i,el){
-  if(!curQuiz)return;
-  if(i===curQuiz.a){
-    el.classList.add('right');
-    const p=PRAISE[(dayIndex(selDate)+i)%PRAISE.length];
-    document.getElementById('praise').textContent=p;
-    document.getElementById('quizDone').style.display='flex';
-    if(!watched(selDate,curSlot)){toggleStar(selDate,curSlot);renderStrip();renderEps()}
-    burst();curQuiz=null;
-  }else{el.classList.add('wrong');setTimeout(()=>el.classList.remove('wrong'),400)}
+function closeVid(){
+  const v=document.getElementById('vidEl'); v.pause(); v.removeAttribute('src'); v.load();
+  closeSheets(); renderStrip(); renderEps();
 }
-function burst(){
+let winIdx=0;
+function say(text){
+  try{
+    const u=new SpeechSynthesisUtterance(text); u.lang='ar-SA'; u.rate=.85; u.pitch=1.15;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){}
+}
+function openWin(){
+  winIdx++;
+  const starsN=dayStars(selDate);
+  document.getElementById('winStars').textContent='⭐'.repeat(Math.max(1,starsN));
+  document.getElementById('winPraise').textContent=PRAISE[winIdx%PRAISE.length];
+  show('winSheet'); twemoji.parse(document.getElementById('winSheet'));
+  burst(); say(document.getElementById('winPraise').textContent.replace(/[^\u0600-\u06FF\s]/g,''));
+}
+function winTap(e){
+  if(e.target.id==='winDone'){closeSheets();return}
+  burstAt(e.clientX,e.clientY);
+  const p=PRAISE[(winIdx+1+Math.floor(Math.random()*(PRAISE.length-1)))%PRAISE.length];
+  document.getElementById('winPraise').textContent=p;
+  say(p.replace(/[^\u0600-\u06FF\s]/g,''));
+}
+function burst(){burstAt(innerWidth/2,innerHeight*.62)}
+function burstAt(x,y){
   const b=document.createElement('div');b.className='starburst';
-  for(let i=0;i<14;i++){
-    const s=document.createElement('span');s.textContent='⭐';
-    s.style.left='50%';s.style.top='70%';
+  const em=['⭐','🌟','✨','💜','🎈'];
+  for(let i=0;i<12;i++){
+    const s=document.createElement('span');s.textContent=em[i%em.length];
+    s.style.left=x+'px';s.style.top=y+'px';
     s.style.setProperty('--dx',(Math.random()*260-130)+'px');
     s.style.setProperty('--dy',(-(Math.random()*320+80))+'px');
     b.appendChild(s);
   }
   document.body.appendChild(b);setTimeout(()=>b.remove(),1200);
+}
+const GROUPS=[
+  {id:'animals',n:'حيوانات',e:'🐱',cards:[
+    ['cat','🐱','قطة','مياو! دي قطة'],['dog','🐶','كلب','هاو هاو! ده كلب'],['duck','🦆','بطة','بق بق! دي بطة'],
+    ['frog','🐸','ضفدع','نق نق! ده ضفدع'],['sheep','🐑','خروف','ماع ماع! ده خروف'],['bird','🐦','عصفور','زق زق! ده عصفور']]},
+  {id:'fruits',n:'فواكه',e:'🍎',cards:[
+    ['apple','🍎','تفاحة'],['banana','🍌','موز'],['orange','🍊','برتقال'],
+    ['grapes','🍇','عنب'],['strawberry','🍓','فراولة'],['watermelon','🍉','بطيخ']]},
+  {id:'veg',n:'خضار',e:'🥕',cards:[
+    ['tomato','🍅','طماطم'],['cucumber','🥒','خيار'],['carrot','🥕','جزرة'],
+    ['potato','🥔','بطاطس'],['onion','🧅','بصل'],['pepper','🫑','فلفل']]},
+  {id:'objects',n:'حاجات',e:'⚽',cards:[
+    ['ball','⚽','كورة'],['book','📖','كتاب'],['phone','📱','تليفون'],
+    ['car','🚗','عربية'],['key','🔑','مفتاح'],['clock','⏰','ساعة']]},
+  {id:'furniture',n:'البيت',e:'🛏️',cards:[
+    ['bed','🛏️','سرير'],['chair','🪑','كرسي'],['sofa','🛋️','كنبة'],
+    ['door','🚪','باب'],['window','🪟','شباك'],['lamp','💡','لمبة']]},
+  {id:'body',n:'جسمي',e:'✋',cards:[
+    ['hand','✋','إيد'],['eye','👁️','عين'],['nose','👃','مناخير'],
+    ['mouth','👄','بق'],['ear','👂','ودن'],['leg','🦵','رجل']]},
+  {id:'clothes',n:'ملابس',e:'👕',cards:[
+    ['dress','👗','فستان'],['shoes','👟','جزمة'],['hat','🎩','قبعة'],
+    ['socks','🧦','شراب'],['shirt','👕','تيشيرت'],['pants','👖','بنطلون']]},
+  {id:'colors',n:'ألوان',e:'🎨',cards:[
+    ['red','🔴','أحمر'],['yellow','🟡','أصفر'],['blue','🔵','أزرق'],
+    ['green','🟢','أخضر'],['orangec','🟠','برتقالي'],['purple','🟣','بنفسجي']]},
+  {id:'shapes',n:'أشكال',e:'⭐',cards:[
+    ['circle','⚪','دايرة'],['square','⬛','مربع'],['triangle','🔺','مثلث'],
+    ['heart','❤️','قلب'],['star','⭐','نجمة']]},
+  {id:'letters',n:'حروف',e:'🔤',cards:[
+    ['alif','🦁','أ','أسد'],['ba','🦆','ب','بطة'],['ta','🍎','ت','تفاحة'],['tha','🦊','ث','ثعلب'],
+    ['jeem','🐫','ج','جمل'],['haa','🐴','ح','حصان'],['kha','🐑','خ','خروف'],['dal','🐻','د','دب'],
+    ['thal','🌽','ذ','ذرة'],['ra','🪶','ر','ريشة'],['zay','🦒','ز','زرافة'],['seen','🐟','س','سمكة'],
+    ['sheen','☀️','ش','شمس'],['sad','🚀','ص','صاروخ'],['dad','🐸','ض','ضفدع'],['tta','✈️','ط','طائرة'],
+    ['tza','✉️','ظ','ظرف'],['ain','🐦','ع','عصفور'],['ghain','☁️','غ','غيمة'],['fa','🍓','ف','فراولة'],
+    ['qaf','🌙','ق','قمر'],['kaf','📖','ك','كتاب'],['lam','💡','ل','لمبة'],['meem','🍌','م','موز'],
+    ['noon','⭐','ن','نجمة'],['ha2','🎁','هـ','هدية'],['waw','🌹','و','وردة'],['ya','✋','ي','يد']]},
+];
+let curGroup='animals';
+function renderGroups(){
+  const c=document.getElementById('gchips');c.innerHTML='';
+  GROUPS.forEach(g=>{c.innerHTML+=`<button class="gchip ${g.id===curGroup?'active':''}" onclick="setGroup('${g.id}')">${g.e} ${g.n}</button>`});
+  twemoji.parse(c);
+}
+function renderCards(){
+  const g=GROUPS.find(x=>x.id===curGroup), el=document.getElementById('pgrid'); el.innerHTML='';
+  g.cards.forEach(cd=>{
+    el.innerHTML+=`<div class="pcard" onclick="playCard('${cd[0]}',this,event)">
+      <div class="ce">${cd[1]}</div>
+      ${cd[2]?`<div class="cl">${cd[2]}</div>`:''}
+      ${cd[3]?`<div class="cw">${cd[3]}</div>`:''}
+    </div>`;
+  });
+  twemoji.parse(el);
+}
+function setGroup(id){curGroup=id;renderGroups();renderCards()}
+let lastTap=0;
+function playCard(id,el,e){
+  const now=Date.now(); if(now-lastTap<350)return; lastTap=now;
+  if(e)e.preventDefault();
+  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  burstAt(e&&e.clientX?e.clientX:innerWidth/2, e&&e.clientY?e.clientY:innerHeight/2);
+  const a=new Audio(sndUrl(id));
+  a.onerror=()=>fallbackSay(id);
+  a.play().catch(()=>fallbackSay(id));
+}
+function fallbackSay(id){
+  let txt=id;
+  GROUPS.forEach(g=>g.cards.forEach(cd=>{if(cd[0]===id)txt=cd[3]?cd[3]:(cd[2]||cd[1])}));
+  say(txt);
 }
 function openTv(){ document.getElementById('epSheet').classList.remove('on'); show('tvSheet'); twemoji.parse(document.getElementById('tvSheet')); }
 function show(id){document.getElementById('overlay').classList.add('on');document.getElementById(id).classList.add('on')}
@@ -468,9 +595,9 @@ document.getElementById('dateLine').textContent = DOW[today.getDay()]+' '+ar(tod
 
 renderStrip();renderEps();
 if(q.get('m'))setView('month');
+if(q.get('p'))setView('play');
 if(q.get('ep'))openEp(q.get('ep'));
 if(q.get('tv'))openTv();
-if(q.get('quiz')){openEp('morning');openQuiz();}
 twemoji.parse(document.body);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
