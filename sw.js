@@ -1,4 +1,4 @@
-const CACHE = 'hanoona-v4';
+const CACHE = 'hanoona-v5';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './hero.jpg', './morning.jpg', './noon.jpg', './night.jpg',
@@ -8,7 +8,14 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    const ks = await caches.keys();
+    await Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    await self.clients.claim();
+    // Force every open client to reload under this new worker (fresh network-first HTML)
+    const cls = await self.clients.matchAll({type: 'window', includeUncontrolled: true});
+    for (const c of cls) { try { await c.navigate(c.url); } catch (_) {} }
+  })());
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
