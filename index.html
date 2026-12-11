@@ -64,6 +64,7 @@ header{padding:22px 0 6px;text-align:center;position:relative}
 
 .daystrip{display:flex;gap:10px;overflow-x:auto;padding:12px 4px 6px;scrollbar-width:none}
 .daystrip::-webkit-scrollbar{display:none}
+.day-chip.nav{font-size:26px;font-weight:900;display:flex;align-items:center;justify-content:center;color:var(--purple-deep);background:#F6F1FC;min-width:44px}
 .day-chip{
   flex:0 0 auto;min-width:74px;text-align:center;cursor:pointer;
   background:#fff;border:2.5px solid #EFE7F8;border-radius:20px;
@@ -372,19 +373,25 @@ function dayStars(d){return ['morning','noon','night'].filter(s=>watched(d,s)).l
 
 function renderStrip(){
   const el=document.getElementById('daystrip'); el.innerHTML='';
+  el.innerHTML+=`<div class="day-chip nav" onclick="shiftDay(-1)">‹</div>`;
   [-1,0,1].forEach(off=>{
-    const d=new Date(today); d.setDate(d.getDate()+off);
-    const lbl=off===0?'اليوم':off===1?'بكرة':'أمس';
+    const d=new Date(selDate); d.setDate(d.getDate()+off);
+    let lbl=DOW[d.getDay()];
+    if(d.getTime()===today.getTime())lbl='اليوم';
+    else if(d.getTime()===today.getTime()+86400000)lbl='بكرة';
+    else if(d.getTime()===today.getTime()-86400000)lbl='أمس';
     const n=dayStars(d);
-    el.innerHTML+=`<div class="day-chip ${d.getTime()===selDate.getTime()?'active':''}" onclick="selDay(${d.getTime()})">
+    el.innerHTML+=`<div class="day-chip ${off===0?'active':''}" onclick="selDay(${d.getTime()})">
       <div class="dow">${DOW[d.getDay()]}</div>
       <div class="dnum">${ar(d.getDate())}</div>
       <div class="dlabel">${lbl}</div>
       <div style="font-size:11px">${n?('⭐'.repeat(n)):'·'}</div>
     </div>`;
   });
+  el.innerHTML+=`<div class="day-chip nav" onclick="shiftDay(1)">›</div>`;
   twemoji.parse(el);
 }
+function shiftDay(n){const d=new Date(selDate);d.setDate(d.getDate()+n);selDay(d.getTime())}
 function renderEps(){
   const plan=planFor(selDate), el=document.getElementById('episodes'); el.innerHTML='';
   const sameT=selDate.getTime()===today.getTime();
