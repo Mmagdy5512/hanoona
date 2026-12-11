@@ -246,7 +246,7 @@ header{padding:22px 0 6px;text-align:center;position:relative}
     <div class="logo"><img class="mark" src="icon.png" alt=""> هنونه</div>
     <div class="greet" id="greet">صباح الخير يا هنا</div>
     <div class="date-line" id="dateLine"></div>
-    <div style="font-size:11px;color:#c9b8d8;margin-top:2px">الإصدار 5</div>
+    <div style="font-size:11px;color:#c9b8d8;margin-top:2px">الإصدار 6</div>
   </header>
 
   <img class="hero" src="hero.jpg" alt="هنا وميمي">
@@ -608,9 +608,11 @@ if(q.get('ep'))openEp(q.get('ep'));
 if(q.get('tv'))openTv();
 twemoji.parse(document.body);
 if('serviceWorker' in navigator){
-  let reloaded=false;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload();}});
-  navigator.serviceWorker.register('sw.js').then(r=>{r.update();setInterval(()=>r.update(),60000);});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    const t=Date.now(),last=+sessionStorage.getItem('swr')||0;
+    if(t-last>15000){sessionStorage.setItem('swr',t);location.reload();}
+  });
+  navigator.serviceWorker.register('sw.js').then(r=>r.update());
 }
 </script>
 </body>
