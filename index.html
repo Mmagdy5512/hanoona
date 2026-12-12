@@ -468,7 +468,7 @@ function openEp(slot){
   show('epSheet'); twemoji.parse(document.getElementById('epSheet'));
 }
 function dstr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-const VIDPRE={'2026-12-11-morning':'1-','2026-12-11-noon':'2-','2026-12-11-night':'3-','2026-12-13-morning':'1-','2026-12-13-noon':'2-','2026-12-13-night':'3-'};
+const VIDPRE={'2026-12-11-morning':'1-','2026-12-11-noon':'2-','2026-12-11-night':'3-','2026-12-13-morning':'1-','2026-12-13-noon':'2-','2026-12-13-night':'3-','2026-12-14-morning':'1-','2026-12-14-noon':'2-','2026-12-14-night':'3-'};
 function vidPath(d,slot){const b=dstr(d)+'-'+slot;return 'videos/'+(VIDPRE[b]||'')+b+'.mp4'}
 const SNDIDS='ain alif apple ba ball banana bed bird blue book car carpet carrot cat chair circle clock cucumber dad dal dog door dress duck ear eye fa frog ghain grapes green ha2 haa hand hat heart jeem kaf key kha lam lamp leg meem mouth noon nose onion orange orangec pants pepper phone potato purple qaf ra red sad seen sheen sheep shirt shoes socks sofa square star strawberry ta table tha thal tomato triangle tta tza wardrobe watermelon waw window ya yellow zay'.split(' ');
 function sndUrl(id){const i=SNDIDS.indexOf(id);return 'sounds/'+(i>=0?(i+4)+'-':'')+id+'.mp3'}
