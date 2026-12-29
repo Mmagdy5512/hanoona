@@ -80,6 +80,16 @@ header{padding:22px 0 6px;text-align:center;position:relative}
 }
 .day-chip.active .dow,.day-chip.active .dnum,.day-chip.active .dlabel{color:#fff}
 
+.ayah-card{
+  display:flex;align-items:center;gap:12px;margin:10px 0 2px;padding:12px 16px;
+  border-radius:22px;cursor:pointer;color:#fff;
+  background:linear-gradient(135deg,#3F2E63,var(--purple-deep));
+  box-shadow:0 10px 22px rgba(63,46,99,.28);border:3px solid rgba(255,255,255,.6);
+}
+.ayah-card .ac-moon{font-size:30px;line-height:1}
+.ayah-card .ac-t{font-weight:800;font-size:17px}
+.ayah-card .ac-s{font-size:13px;opacity:.9;margin-top:2px}
+.ayah-card .ac-go{margin-inline-start:auto;font-size:20px}
 .section-title{font-size:20px;font-weight:800;margin:16px 2px 10px}
 .ep{
   border-radius:var(--card-r);padding:18px;margin-bottom:16px;cursor:pointer;
@@ -258,6 +268,11 @@ header{padding:22px 0 6px;text-align:center;position:relative}
   </div>
 
   <div id="dayView">
+    <div class="ayah-card" id="ayahCard" onclick="openAyah()">
+      <div class="ac-moon">🌙</div>
+      <div><div class="ac-t" id="ayahTitle">آية الشهر</div><div class="ac-s" id="ayahSub"></div></div>
+      <div class="ac-go">▶️</div>
+    </div>
     <div class="daystrip" id="daystrip"></div>
     <div class="section-title" id="dayTitle">حلقات النهاردة 🎬</div>
     <div id="episodes"></div>
@@ -593,6 +608,24 @@ function fallbackSay(id){
   GROUPS.forEach(g=>g.cards.forEach(cd=>{if(cd[0]===id)txt=cd[3]?cd[3]:(cd[2]||cd[1])}));
   say(txt);
 }
+const AYAHS={'2026-12':{a:'الحمد لله رب العالمين — العفاسي',f:'videos/ayah-2026-12.mp4'}};
+function ayahKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function ayahFor(){return AYAHS[ayahKey(new Date())]||null}
+function initAyah(){
+  const a=ayahFor(), c=document.getElementById('ayahCard');
+  if(!a){c.style.display='none';return}
+  document.getElementById('ayahSub').textContent=a.a;
+}
+function openAyah(){
+  const a=ayahFor(); if(!a)return;
+  document.getElementById('vidTitle').textContent=a.a;
+  const v=document.getElementById('vidEl'), note=document.getElementById('vidNote');
+  note.style.display='none'; v.style.display='';
+  v.onerror=()=>{v.style.display='none';note.style.display=''};
+  v.onended=()=>{closeVid()};
+  v.src=a.f; v.load(); show('vidSheet'); twemoji.parse(document.getElementById('vidSheet'));
+  v.play().catch(()=>{});
+}
 function openTv(){ document.getElementById('epSheet').classList.remove('on'); show('tvSheet'); twemoji.parse(document.getElementById('tvSheet')); }
 function show(id){document.getElementById('overlay').classList.add('on');document.getElementById(id).classList.add('on')}
 function closeSheets(){document.getElementById('overlay').classList.remove('on');document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'))}
@@ -601,7 +634,7 @@ const h=new Date().getHours();
 document.getElementById('greet').textContent = h<12?'صباح الخير يا هنا 🌸':h<17?'نهارك سعيد يا هنا 🌸':'مساء الخير يا هنا 🌙';
 document.getElementById('dateLine').textContent = DOW[today.getDay()]+' '+ar(today.getDate())+' '+MON[today.getMonth()];
 
-renderStrip();renderEps();
+initAyah();renderStrip();renderEps();
 if(q.get('m'))setView('month');
 if(q.get('p'))setView('play');
 if(q.get('ep'))openEp(q.get('ep'));
