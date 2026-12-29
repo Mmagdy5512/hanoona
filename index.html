@@ -610,7 +610,7 @@ function fallbackSay(id){
 }
 const AYAHS={'2026-12':{a:'الحمد لله رب العالمين — العفاسي',f:'videos/ayah-2026-12.mp4'}};
 function ayahKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
-function ayahFor(){return AYAHS[ayahKey(new Date())]||null}
+function ayahFor(){const now=ayahKey(new Date());let pick=null;Object.keys(AYAHS).sort().forEach(function(k){if(k<=now)pick=AYAHS[k]});return pick}
 function initAyah(){
   const a=ayahFor(), c=document.getElementById('ayahCard');
   if(!a){c.style.display='none';return}
